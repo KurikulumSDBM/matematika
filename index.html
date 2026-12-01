@@ -11,7 +11,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;font-family:Fredoka,"Trebuchet MS",sans-serif;color:var(--ink);background:linear-gradient(var(--sky1),var(--sky2));min-height:100vh;font-size:17px}
 .px{font-family:"Press Start 2P",monospace;line-height:1.5}
-#app{max-width:980px;margin:0 auto;padding:12px}
+#app{max-width:980px;margin:0 auto;padding:12px 12px 72px}.snd{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:20;display:flex}.snd .btn{padding:6px 12px;font-size:20px}@media print{.snd{display:none!important}}
 .scr{display:none}.scr.on{display:block}
 .card{background:var(--card);border:4px solid var(--ink);border-radius:14px;padding:16px;box-shadow:0 6px 0 var(--ink)}
 .btn{font:700 17px Fredoka,sans-serif;background:var(--gold);color:#2a2140;border:3px solid #2a2140;border-radius:12px;padding:9px 18px;cursor:pointer;box-shadow:0 4px 0 #2a2140;margin:4px}
@@ -70,7 +70,7 @@ pre{background:#fff;color:#2a2140;border:3px solid var(--ink);border-radius:10px
 @media print{body{background:#fff}#app>*:not(#s-cert),#s-cert .noprint{display:none!important}#app{padding:0}.card{box-shadow:none;border:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media (max-width:560px){#map{height:380px}.node{width:90px}.nb{width:56px;height:56px;font-size:24px}.nl{font-size:11px}}
-</style></head><body><div id="app">
+</style></head><body><div class="snd"><button class="btn w" id="bs" onclick="tSnd()" aria-label="Efek suara">🔊</button><button class="btn w" id="bm" onclick="tMus()" aria-label="Musik latar">🎵</button></div><div id="app">
 
 <section class="scr on" id="s-start"><div class="hero">
 <div class="brickrow"><div class="blk q">?</div><div class="blk">1</div><div class="blk q">?</div><div class="blk">0</div><div class="blk q">?</div></div>
@@ -106,6 +106,27 @@ const terms=n=>String(n).padStart(6,"0").split("").map((d,i)=>+d*10**(5-i)).filt
 const num=a=>+a.join("");
 function opts4(c,fn){const s=new Set([c]);let k=0;while(s.size<4&&k++<200){const v=fn();if(v!==c)s.add(v)}return sh([...s])}
 function pv(n){const d=String(n).padStart(6,"0").split("");return `<table class="pvt"><tr>${PL.map(p=>`<th>${p}</th>`).join("")}</tr><tr>${d.map(x=>`<td>${x}</td>`).join("")}</tr></table>`}
+/* suara arcade (Web Audio, tanpa file) */
+let AC=null,snd=true,mus=true,mt=null,ms=0;
+try{const a=JSON.parse(localStorage.getItem('pnb-snd')||'null');if(a){snd=a.s!==false;mus=a.m!==false}}catch(e){}
+function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state=='suspended')AC.resume();return AC}
+function tone(f,t0,d,ty,v,f2){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+t0;o.type=ty||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}
+function sfx(k){if(!snd)return;
+if(k=='click')tone(660,0,.06,'square',.05);
+if(k=='ok'){tone(988,0,.08);tone(1319,.08,.35)}
+if(k=='no'){tone(220,0,.18,'sawtooth',.08,110);tone(147,.18,.3,'sawtooth',.08,70)}
+if(k=='win')[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.12,.18));
+if(k=='lose')[392,330,262].forEach((f,i)=>tone(f,i*.18,.25,'triangle',.1))}
+const MEL=[523,0,659,0,784,0,659,0,587,0,698,0,880,0,698,0,523,0,659,0,784,0,1047,0,988,0,784,0,659,0,0,0],BAS=[131,196,147,175,131,196,196,131];
+function music(){clearInterval(mt);mt=null;if(!snd||!mus||document.hidden||!ac())return;
+mt=setInterval(()=>{const n=MEL[ms%MEL.length];if(n)tone(n,0,.16,'square',.025);if(ms%4==0)tone(BAS[(ms/4)%BAS.length],0,.7,'triangle',.05);ms++},190)}
+function upd(){$('#bs').textContent=snd?'🔊':'🔇';$('#bm').style.opacity=snd&&mus?1:.45;$('#bm').setAttribute('aria-pressed',String(mus))}
+function sv(){try{localStorage.setItem('pnb-snd',JSON.stringify({s:snd,m:mus}))}catch(e){}}
+function tSnd(){snd=!snd;sv();upd();if(snd){sfx('click');music()}else{clearInterval(mt);mt=null}}
+function tMus(){mus=!mus;sv();upd();music()}
+document.addEventListener('click',e=>{if(e.target.closest('.snd'))return;if(!mt)music();if(e.target.closest('button'))sfx('click')},true);
+document.addEventListener('visibilitychange',music);
+upd();
 const S={name:"",best:[0,0,0,0]};
 try{const j=JSON.parse(localStorage.getItem("pnb")||"null");if(j){S.name=j.name||"";S.best=j.best||S.best}}catch(e){}
 const save=()=>{try{localStorage.setItem("pnb",JSON.stringify(S))}catch(e){}};
@@ -114,7 +135,7 @@ function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggl
 function go(){S.name=$("#nm").value.trim()||"Petualang Hebat";save();toMap()}
 $("#nm").value=S.name;
 const WD=[{t:"Nilai Tempat",ic:"🌴",x:12,y:66},{t:"Banding & Urut",ic:"🌲",x:33,y:34},{t:"Komposisi",ic:"⛰️",x:55,y:68},{t:"Operasi Hitung",ic:"🌋",x:77,y:34},{t:"Istana Sertifikat",ic:"🏰",x:90,y:68}];
-function toMap(){show("s-map");const tot=S.best.reduce((a,b)=>a+b,0);$("#hud").textContent=`${S.name} 🪙 ${tot}`;
+function toMap(){stopLv();show("s-map");const tot=S.best.reduce((a,b)=>a+b,0);$("#hud").textContent=`${S.name} 🪙 ${tot}`;
 let cur=0;WD.forEach((w,i)=>{if(i<4?open_(i):done())cur=i});
 let h=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${WD.map(w=>w.x+","+w.y).join(" ")}" fill="none" stroke="#f3d58a" stroke-width="2.2" stroke-dasharray="3 2" vector-effect="non-scaling-stroke" style="stroke-width:7px"/></svg><span class="cl" style="left:6%;top:6%">☁️</span><span class="cl" style="left:46%;top:3%">☁️</span><span class="cl" style="left:82%;top:10%">☁️</span>`;
 WD.forEach((w,i)=>{const ok=i<4?open_(i):done(),st=i<4?(S.best[i]>=100?"⭐⭐⭐":S.best[i]>=80?"⭐⭐":S.best[i]>=60?"⭐":""):"";
@@ -174,30 +195,74 @@ const G=[[
 ()=>{const a=R(1000,99999),b=R(2,9);return{t:"in",q:`${f(a)} × ${b} = ...`,a:a*b,e:`${f(a)} × ${b} = ${f(a*b)}`}},
 ()=>{const b=R(2,9),q=R(1000,99999);return{t:"mc",q:`${f(b*q)} ÷ ${b} = ...`,o:opts4(f(q),()=>f(q+R(-9,9)*10**R(0,3))),a:f(q),e:`${f(b*q)} ÷ ${b} = ${f(q)}`}},
 ()=>{const a=R(100000,300000),b=R(100000,300000),c=R(10000,a+b-10000);return{t:"in",q:`Pabrik membuat ${f(a)} kue hari Senin dan ${f(b)} kue hari Selasa. Lalu ${f(c)} kue dikirim ke toko. Berapa kue yang tersisa?`,a:a+b-c,e:`${f(a)} + ${f(b)} − ${f(c)} = ${f(a+b-c)}`}}]];
+/* level petualangan */
+let LV=false,raf=0,lvOn=false,pause=false,K={l:0,r:0,j:0},P,BL,FX,camX=0,hint=true,msg={s:'',t:0},prevSc=0,ctx;
+const LW=2300,GY=260,PX=2160,KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'j',w:'j',' ':'j'};
+function stopLv(){cancelAnimationFrame(raf);lvOn=false;LV=false;K={l:0,r:0,j:0}}
+function lvInit(){cancelAnimationFrame(raf);
+$('#wb').innerHTML=`<div style='position:relative'><canvas id='cv' width='640' height='320' style='width:100%;display:block;border:4px solid var(--ink);border-radius:12px'></canvas><div id='qo' class='card' style='display:none;position:absolute;left:2%;right:2%;top:2%;max-height:96%;overflow:auto'></div></div><div class='row' style='user-select:none;-webkit-user-select:none'><button class='btn' id='kl' aria-label='Kiri'>◀</button><button class='btn g' id='kj' aria-label='Lompat'>⬆ Lompat</button><button class='btn' id='kr' aria-label='Kanan'>▶</button></div><p style='text-align:center;margin:0;font-size:15px'>Di komputer: tombol panah dan spasi. Sundul kotak ? dari bawah, jawab soalnya, lalu lari ke bendera!</p>`;
+[['kl','l'],['kr','r'],['kj','j']].forEach(([id,k])=>{const b=$('#'+id);b.style.touchAction='none';b.style.minWidth='88px';b.onpointerdown=e=>{e.preventDefault();K[k]=1};['onpointerup','onpointerleave','onpointercancel'].forEach(ev=>b[ev]=()=>{K[k]=0})});
+ctx=$('#cv').getContext('2d');P={x:60,y:GY-34,vy:0,f:1,g:true,a:0,st:0,t:0};BL=[380,720,1060,1400,1740].map((x,i)=>({x,y:150,u:0,b:0,i}));FX=[];camX=0;hint=true;msg={s:'',t:0};pause=false;lvOn=true;K={l:0,r:0,j:0};
+let last=0,acc=0;const lp=t=>{acc+=Math.min(t-last,100);last=t;while(acc>=16.67)  {step();acc-=16.67}if(lvOn){draw();raf=requestAnimationFrame(lp)}};raf=requestAnimationFrame(lp)}
+addEventListener('keydown',e=>{if(!lvOn||pause||e.target.tagName=='INPUT')return;const k=KM[e.key];if(k){K[k]=1;e.preventDefault()}});
+addEventListener('keyup',e=>{const k=KM[e.key];if(k)K[k]=0});
+function step(){BL.forEach(b=>{if(b.b>0)b.b--});FX.forEach(o=>{o.t++;o.y-=1.5});FX=FX.filter(o=>o.t<45);if(msg.t>0)msg.t--;
+if(!lvOn||pause)return;const dn=BL.every(b=>b.u);
+if(P.st==0){const dx=(K.r?1:0)-(K.l?1:0);P.x+=dx*3.2;if(dx){P.f=dx;hint=false;P.a+=1}
+const lim=dn?PX-12:PX-70;if(P.x<0)P.x=0;if(P.x>lim){P.x=lim;if(!dn&&msg.t<20)msg={s:'Sundul semua kotak ? dulu!',t:90}}
+if(K.j&&P.g){P.vy=-11.5;P.g=false;hint=false;tone(300,0,.2,'square',.05,760)}
+const ot=P.y;P.vy+=.55;P.y+=P.vy;if(P.y>=GY-34){P.y=GY-34;P.vy=0;P.g=true}
+if(P.vy<0)BL.forEach(b=>{if(P.x+20>b.x&&P.x+4<b.x+40&&ot>=b.y+40&&P.y<b.y+40){P.y=b.y+40;P.vy=1;b.b=8;if(b.u)tone(110,0,.06,'square',.06);else{b.u=1;pause=true;K={l:0,r:0,j:0};tone(130,0,.12,'square',.1);setTimeout(()=>ask(b.i),400)}}});
+if(dn&&P.x>=PX-14){P.st=1;P.x=PX-8;P.vy=0;sfx('win')}}
+else if(P.st==1){P.y-=3;if(P.y<=100)P.st=2}
+else if(P.st==2){P.y+=2.5;if(P.y>=GY-34){P.y=GY-34;P.st=3;P.t=0}}
+else{P.t++;P.x+=2;P.a+=1;if(P.t>50){lvOn=false;cancelAnimationFrame(raf);endQ()}}
+camX=Math.max(0,Math.min(LW-640,P.x-220))}
+function ask(i){prevSc=sc;qi=i;$('#qo').style.display='block';rq()}
+function nx(){if(!LV){qi++;rq();return}$('#qo').style.display='none';const b=BL[qi];FX.push({x:b.x+20,y:b.y-6,t:0,s:sc>prevSc?'🪙 +20':'✖'});pause=false;if(BL.every(x=>x.u))msg={s:'Semua kotak terbuka! Lari ke bendera 🏁',t:200}}
+function T(s,x,y,z,col){ctx.font='700 '+z+'px Fredoka,sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#2a2140';ctx.strokeText(s,x,y);ctx.fillStyle=col||'#fff';ctx.fillText(s,x,y)}
+function draw(){const c=ctx,sx=x=>x-camX;
+c.fillStyle='#6ec6ff';c.fillRect(0,0,640,320);c.fillStyle='#a9e6ff';c.fillRect(0,130,640,130);
+c.fillStyle='#7fd77a';for(let i=-1;i<4;i++){c.beginPath();c.arc(i*260+130-(camX*.3)%260,GY,100,Math.PI,0);c.fill()}
+c.font='46px serif';c.textAlign='center';
+for(let i=0;i<8;i++){const x=i*300+60-camX*.5;if(x>-60&&x<700)c.fillText('☁️',x,70+(i%3)*28)}
+[220,600,960,1300,1620,1980].forEach((x,i)=>{const s=sx(x);if(s>-60&&s<700)c.fillText(i%2?'🌳':'🌿',s,GY+6)});
+c.fillStyle='#8b4a1d';c.fillRect(0,GY,640,60);c.fillStyle='#5cc15a';c.fillRect(0,GY,640,10);c.fillStyle='#6e3912';for(let x=-(camX%32);x<640;x+=32)c.fillRect(x,GY+12,3,48);c.fillRect(0,GY+36,640,3);
+const px=sx(PX),dn=BL.every(b=>b.u);c.fillStyle='#d9d9e8';c.fillRect(px-3,90,6,GY-90);c.fillStyle='#ffc21a';c.beginPath();c.arc(px,88,8,0,7);c.fill();c.fillStyle=dn?'#2e9d4f':'#e2453c';c.beginPath();c.moveTo(px-3,96);c.lineTo(px-44,116+Math.sin(Date.now()/150)*3);c.lineTo(px-3,138);c.fill();
+c.font='56px serif';c.textAlign='center';c.fillText('🏰',px+80,GY+4);
+BL.forEach(b=>{const x=sx(b.x),y=b.y-(b.b>0?Math.sin(b.b/8*Math.PI)*9:0);c.fillStyle=b.u?'#9a6a3a':'#ffc21a';c.fillRect(x,y,40,40);c.strokeStyle='#2a2140';c.lineWidth=3;c.strokeRect(x+1.5,y+1.5,37,37);if(!b.u){c.fillStyle='#2a2140';c.font='700 26px Fredoka,sans-serif';c.textAlign='center';c.fillText('?',x+20,y+29)}});
+const x=sx(P.x),y=P.y,w=Math.floor(P.a/5)%2,fl=P.f;
+c.fillStyle='#3b2a1a';c.fillRect(x+4,y+30,7,4-(P.g&&w?2:0));c.fillRect(x+13,y+30,7,4-(P.g&&!w?2:0));
+c.fillStyle='#1fa5a0';c.fillRect(x+3,y+17,18,14);c.fillStyle='#f5c9a0';c.fillRect(x+4,y+8,16,10);
+c.fillStyle='#ffc21a';c.fillRect(x+2,y,20,9);c.fillRect(x+(fl>0?14:0),y+7,10,3);c.fillStyle='#000';c.fillRect(x+(fl>0?14:8),y+11,3,4);
+FX.forEach(o=>T(o.s,sx(o.x),o.y,18,'#ffe066'));
+T('🪙 '+sc,60,28,20);T('❓ '+BL.filter(b=>b.u).length+'/5',580,28,20);
+if(hint)T('◀ ▶ lari · ⬆ lompat · sundul kotak ?',320,110,16);
+if(msg.t>0)T(msg.s,320,80,18)}
 /* world UI */
 let cw=0,tab=0,sl=0;
 function openW(i){cw=i;tab=0;sl=0;show("s-world");$("#wt").textContent=`DUNIA ${i+1}: ${WD[i].t}`.toUpperCase();rw()}
-function rw(){const n=["📖 Materi","🎮 Simulasi","⭐ Kuis"];$("#tabs").innerHTML=n.map((x,i)=>`<button class="btn tab ${i==tab?"cur":""}" onclick="tab=${i};sl=0;rw()">${x}</button>`).join("");
+function rw(){stopLv();const n=["📖 Materi","🎮 Simulasi","🏁 Level"];$("#tabs").innerHTML=n.map((x,i)=>`<button class="btn tab ${i==tab?"cur":""}" onclick="tab=${i};sl=0;rw()">${x}</button>`).join("");
 if(tab==0){const m=MAT[cw];$("#wb").innerHTML=`<div class="slide">${m[sl]()}</div><div class="row"><button class="btn w" ${sl==0?"disabled":""} onclick="sl--;rw()">Sebelumnya</button><span>${sl+1} / ${m.length}</span>${sl<m.length-1?`<button class="btn g" onclick="sl++;rw()">Lanjut</button>`:`<button class="btn g" onclick="tab=1;rw()">Coba simulasi</button>`}</div>`}
 else if(tab==1){$("#wb").innerHTML=`<h3>Laboratorium Bilangan</h3><div id="sim"></div><div class="row"><button class="btn g" onclick="tab=2;rw()">Siap kuis</button></div>`;SIM[cw]()}
-else startQ()}
+else{LV=true;startQ()}}
 let qs,qi,sc,sel,ans;
-function startQ(){qs=G[cw].map(g=>g());qs.forEach(q=>{if(q.a===null){const m=q.q.match(/^(\S+) ([<>]) (\S+)$/),x=+m[1].replace(/\./g,""),y=+m[3].replace(/\./g,"");q.a=m[2]==">"?x>y:x<y;q.e=`${m[1]} ${sym(x,y)} ${m[3]}`}});qi=0;sc=0;rq()}
+function startQ(){qs=G[cw].map(g=>g());qs.forEach(q=>{if(q.a===null){const m=q.q.match(/^(\S+) ([<>]) (\S+)$/),x=+m[1].replace(/\./g,""),y=+m[3].replace(/\./g,"");q.a=m[2]==">"?x>y:x<y;q.e=`${m[1]} ${sym(x,y)} ${m[3]}`}});qi=0;sc=0;LV?lvInit():rq()}
 const TY={mc:"Pilihan ganda",in:"Isian singkat",tf:"Benar atau salah",or:"Mengurutkan"};
 function rq(){if(qi>=5)return endQ();const q=qs[qi];sel=[];ans=false;let c="";
 if(q.t=="mc")c=`<div class="opts">${q.o.map(o=>`<button class="btn" onclick="chk(this.dataset.v)" data-v="${o}">${o}</button>`).join("")}</div>`;
 if(q.t=="tf")c=`<div class="opts"><button class="btn g" onclick="chk(true)">Benar</button><button class="btn r" onclick="chk(false)">Salah</button></div>`;
 if(q.t=="in")c=`<div class="row"><input type="text" inputmode="numeric" id="iv" placeholder="Jawabanmu" onkeydown="if(event.key=='Enter')chk($('#iv').value)" aria-label="Jawaban"><button class="btn g" onclick="chk($('#iv').value)">Cek</button></div>`;
 if(q.t=="or")c=`<div class="opts" id="oo">${q.o.map(o=>`<button class="btn" onclick="pick(this)" data-v="${o}">${o}</button>`).join("")}</div><div class="big" id="sq" style="min-height:52px;font-size:20px">&nbsp;</div><button class="btn w" onclick="rq()">Ulang</button>`;
-$("#wb").innerHTML=`<div class="row" style="justify-content:space-between"><b>Soal ${qi+1} dari 5 · ${TY[q.t]}</b><b>🪙 ${sc}</b></div><div class="bar"><i style="width:${qi*20}%"></i></div><h3 style="margin:14px 0">${q.q}</h3>${c}<div id="fb"></div>`}
+$(LV?"#qo":"#wb").innerHTML=`<div class="row" style="justify-content:space-between"><b>Soal ${qi+1} dari 5 · ${TY[q.t]}</b><b>🪙 ${sc}</b></div><div class="bar"><i style="width:${qi*20}%"></i></div><h3 style="margin:14px 0">${q.q}</h3>${c}<div id="fb"></div>`}
 function pick(b){if(ans||b.disabled)return;b.disabled=true;sel.push(b.dataset.v);$("#sq").textContent=sel.join("  ");if(sel.length==4)chk(sel)}
 function chk(v){if(ans)return;ans=true;const q=qs[qi];let ok;
 if(q.t=="in")ok=+String(v).replace(/[.\s]/g,"")===q.a;else if(q.t=="or")ok=v.join()==q.a.join();else if(q.t=="tf")ok=v===q.a;else ok=String(v)===String(q.a);
-if(ok)sc+=20;document.querySelectorAll("#wb .btn").forEach(b=>{if(b.closest(".opts")||b.textContent=="Cek")b.disabled=true});
-$("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"🪙 Benar! +20 koin.":"Belum tepat."} ${q.e}</div><p><button class="btn g" onclick="qi++;rq()">${qi<4?"Soal berikutnya":"Lihat hasil"}</button></p>`}
-function endQ(){const st=sc>=100?3:sc>=80?2:sc>=60?1:0,first=S.best[cw]<60&&sc>=60;S.best[cw]=Math.max(S.best[cw],sc);save();
+if(ok)sc+=20;setTimeout(()=>sfx(ok?'ok':'no'),70);document.querySelectorAll("#wb .btn").forEach(b=>{if(b.closest(".opts")||b.textContent=="Cek")b.disabled=true});
+$("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"🪙 Benar! +20 koin.":"Belum tepat."} ${q.e}</div><p><button class="btn g" onclick="nx()">${LV?"Lanjut berlari":qi<4?"Soal berikutnya":"Lihat hasil"}</button></p>`}
+function endQ(){const st=sc>=100?3:sc>=80?2:sc>=60?1:0,first=S.best[cw]<60&&sc>=60;S.best[cw]=Math.max(S.best[cw],sc);save();setTimeout(()=>sfx(st?'win':'lose'),150);
 $("#wb").innerHTML=`<div style="text-align:center"><div class="star">${"⭐".repeat(st)||"💤"}</div><h2>Nilai: ${sc}</h2><p>${st?(first?(cw<3?"Dunia berikutnya terbuka!":"Semua dunia selesai! Istana terbuka!"):"Hebat, kamu lulus!"):"Ayo coba lagi, kamu pasti bisa. Pelajari materi dulu jika perlu."}</p><button class="btn g" onclick="startQ()">Main lagi</button><button class="btn w" onclick="tab=0;sl=0;rw()">Buka materi</button><button class="btn" onclick="toMap()">Kembali ke peta</button></div>`}
-function cert(){show("s-cert");const avg=Math.round(S.best.reduce((a,b)=>a+b,0)/4),p=avg>=90?"Istimewa":avg>=75?"Baik Sekali":"Baik";
+function cert(){show("s-cert");sfx('win');const avg=Math.round(S.best.reduce((a,b)=>a+b,0)/4),p=avg>=90?"Istimewa":avg>=75?"Baik Sekali":"Baik";
 $("#cert").innerHTML=`<div style="font-size:44px">🏆</div><h1>SERTIFIKAT PETUALANG BILANGAN</h1><p>Diberikan kepada</p><div class="nm">${S.name.replace(/</g,"&lt;")}</div><p>yang telah menaklukkan 4 dunia Matematika Kelas VI<br>Bilangan Cacah sampai 1.000.000</p><table>${WD.slice(0,4).map((w,i)=>`<tr><td>Dunia ${i+1}: ${w.t}</td><td><b>${S.best[i]}</b></td></tr>`).join("")}<tr><td><b>Rata-rata</b></td><td><b>${avg}</b></td></tr></table><p style="font-size:22px">Predikat: <b>${p}</b></p><p>${new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}</p>`}
 if(S.name&&S.best.some(b=>b>0))toMap();
 </script></body></html>
