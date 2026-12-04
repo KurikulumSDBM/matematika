@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Petualangan Negeri Bilangan</title>
+<title>SuperMath Quest</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{--sky1:#5ec8ff;--sky2:#c9f0ff;--card:#fffdf4;--ink:#2a2140;--brick:#e8743b;--grass:#5cc15a;--gold:#ffc21a;--red:#e2453c;--ok:#2e9d4f;--soft:#fff3c4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -61,7 +61,7 @@ pre{background:#fff;color:#2a2140;border:3px solid var(--ink);border-radius:10px
 .opts .btn.sel{background:var(--soft)}
 .fb{margin-top:10px;padding:10px;border-radius:10px;border:3px solid var(--ink);font-weight:600}
 .fb.ok{background:#c9f5d2;color:#123}.fb.no{background:#ffd7d3;color:#321}
-.star{font-size:40px}.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.15;font-weight:700}.fr i{font-style:normal;padding:0 4px}.fr i:first-child{border-bottom:2px solid currentColor}.pb{display:flex;max-width:360px;margin:6px auto;border:3px solid var(--ink);border-radius:8px;overflow:hidden}.pb b{flex:1;height:26px;border-right:2px solid var(--ink);background:#fff}.pb b:last-child{border:0}.pb b.on{background:var(--grass)}.pb b.on2{background:#e8743b}.stg{text-align:left;font:inherit;color:inherit;cursor:pointer}.stg[disabled]{opacity:.6;cursor:not-allowed}
+.star{font-size:40px}.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;line-height:1.15;font-weight:700}.fr i{font-style:normal;padding:0 4px}.fr i:first-child{border-bottom:2px solid currentColor}.pb{display:flex;max-width:360px;margin:6px auto;border:3px solid var(--ink);border-radius:8px;overflow:hidden}.pb b{flex:1;height:26px;border-right:2px solid var(--ink);background:#fff}.pb b:last-child{border:0}.pb b.on{background:var(--grass)}.pb b.on2{background:#e8743b}.stg{text-align:left;font:inherit;color:inherit;cursor:pointer}.stg[disabled]{opacity:.6;cursor:not-allowed}.gf{display:grid;gap:10px;margin:10px 0}.gf label{font-weight:700;display:grid;gap:4px}.gf input{width:100%}
 /* sertifikat */
 .cert{background:#fffbea;color:#2a2140;border:10px double #c9890a;padding:22px;text-align:center;border-radius:6px}
 .cert h1{font-family:"Press Start 2P",monospace;font-size:clamp(16px,3.6vw,26px);color:#b4440c;line-height:1.5}
@@ -73,16 +73,28 @@ pre{background:#fff;color:#2a2140;border:3px solid var(--ink);border-radius:10px
 </style></head><body><div class="snd"><button class="btn w" id="bs" onclick="tSnd()" aria-label="Efek suara">🔊</button><button class="btn w" id="bm" onclick="tMus()" aria-label="Musik latar">🎵</button></div><div id="app">
 
 <section class="scr on" id="s-start"><div class="hero">
-<div class="brickrow"><div class="blk q">?</div><div class="blk">1</div><div class="blk q">?</div><div class="blk">0</div><div class="blk q">?</div></div>
-<h1 class="px">PETUALANGAN<br>NEGERI BILANGAN</h1>
-<p style="color:#fff;font-weight:600;text-shadow:1px 1px 0 var(--ink);font-size:19px">Matematika Kelas VI · Bilangan Cacah sampai 1.000.000</p>
+<div class="brickrow"><div class="blk q">?</div><div class="blk">S</div><div class="blk q">?</div><div class="blk">M</div><div class="blk q">?</div></div>
+<h1 class="px" style="font-size:clamp(22px,7vw,44px);line-height:1.4">SUPERMATH<br>QUEST</h1>
+<p style="color:#fff;font-weight:700;text-shadow:1px 1px 0 var(--ink);font-size:19px;margin:6px 0">Petualangan Matematika Kelas VI</p>
+<p id="gru" style="color:#fff;font-weight:600;text-shadow:1px 1px 0 var(--ink);margin:2px"></p>
 <div class="card" style="max-width:480px;margin:18px auto">
+<p id="wel" style="font-weight:700;color:var(--ok);margin:0 0 6px"></p>
 <p><b>Siapa nama petualang hebat ini?</b></p>
 <input type="text" id="nm" maxlength="40" placeholder="Tulis namamu di sini" aria-label="Nama">
-<p><b>Kamu main pakai apa?</b></p><div class="row"><button class="btn w" id="dh" onclick="pickDev(1)">📱 HP / Tablet</button><button class="btn w" id="dp" onclick="pickDev(0)">💻 Komputer / Laptop</button></div><p id="dm" style="color:#c62d25;font-weight:700;margin:4px"></p><p><button class="btn g" onclick="go()">Mulai petualangan</button></p>
-<p style="font-size:15px">Kumpulkan koin, taklukkan semua dunia, dan rebut sertifikat di istana!</p></div></div></section>
+<p><b>Kamu main pakai apa?</b></p><div class="row"><button class="btn w" id="dh" onclick="pickDev(1)">📱 HP / Tablet</button><button class="btn w" id="dp" onclick="pickDev(0)">💻 Komputer / Laptop</button></div><p id="dm" style="color:#c62d25;font-weight:700;margin:4px"></p><p><button class="btn g" id="gob" style="font-size:22px;padding:12px 28px" onclick="go()">▶ MULAI</button></p>
+<p style="font-size:15px">5 bab · 17 dunia · sundul kotak ?, kumpulkan koin, dan rebut sertifikat!</p></div>
+<p><button class="btn w" onclick="toGuru()">🔧 Untuk Guru</button></p></div></section>
 
-<section class="scr" id="s-stages"><div class="top"><h2 class="px" style="color:#fff;text-shadow:2px 2px 0 var(--ink);font-size:15px">PILIH BAB</h2><button class="btn w" id="dv" onclick="pickDev(DEV=='hp'?0:1)"></button><div class="hud px" id="hud2"></div></div><div id="stg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px"></div></section>
+<section class="scr" id="s-stages"><div class="top"><button class="btn w" onclick="toStart()">🏠 Beranda</button><h2 class="px" style="color:#fff;text-shadow:2px 2px 0 var(--ink);font-size:15px">PILIH BAB</h2><button class="btn w" onclick="toKirim()">📤 Kirim hasil ke guru</button><button class="btn w" id="dv" onclick="pickDev(DEV=='hp'?0:1)"></button><div class="hud px" id="hud2"></div></div><div id="stg" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px"></div></section>
+
+<section class="scr" id="s-guru"><div class="top"><button class="btn w" onclick="toStart()">← Kembali</button><h2 class="px" style="color:#fff;text-shadow:2px 2px 0 var(--ink);font-size:14px">PANEL GURU</h2></div>
+<div class="card"><p>Buat <b>link khusus</b> untuk siswa Anda. Hasil siswa dapat dikirim ke WhatsApp Anda, dan (opsional) tercatat otomatis di Google Sheet milik Anda. Tidak perlu akun atau server.</p>
+<div class="gf"><label>Nama guru<input id="gn" type="text" maxlength="40" placeholder="Bu Ani"></label><label>Kelas / sekolah<input id="gk" type="text" maxlength="50" placeholder="6A SDN 1 Bandung"></label><label>Nomor WhatsApp guru<input id="gw" type="text" inputmode="tel" placeholder="08123456789"></label><label>Link Google Sheet (opsional)<input id="gs" type="text" placeholder="https://script.google.com/macros/s/.../exec"></label></div>
+<p><button class="btn g" onclick="mkLink()">Buat link siswa</button></p><div id="gout"></div></div>
+<div class="card" style="margin-top:14px"><h3>📊 Menyambungkan Google Sheet (opsional)</h3><ol style="line-height:1.6"><li>Buka Google Sheets, buat spreadsheet baru.</li><li>Menu <b>Ekstensi → Apps Script</b>. Hapus isinya, tempel kode di bawah, lalu simpan.</li><li>Klik <b>Terapkan → Penerapan baru → Aplikasi web</b>. Jalankan sebagai: <b>Saya</b>. Yang memiliki akses: <b>Siapa saja</b>. Terapkan, izinkan akses, lalu salin <b>URL aplikasi web</b> (berakhiran /exec).</li><li>Tempel URL itu di kolom <b>Link Google Sheet</b> di atas, lalu buat link siswa.</li></ol><pre id="gcode" style="white-space:pre-wrap;font-size:13px;max-height:260px;overflow:auto"></pre><button class="btn w" onclick="cpy($('#gcode').textContent)">Salin kode</button><p class="say">Sheet <b>Hasil</b> berisi nilai tiap percobaan, sheet <b>Analisis</b> menampilkan soal yang paling banyak salah. Hanya nama dan hasil yang dikirim; mintalah izin sekolah atau orang tua untuk data siswa.</p></div></section>
+
+<section class="scr" id="s-kirim"><div class="top"><button class="btn w" onclick="toStages()">← Kembali</button><h2 class="px" style="color:#fff;text-shadow:2px 2px 0 var(--ink);font-size:14px">KIRIM HASIL KE GURU</h2></div>
+<div class="card"><p>Periksa laporanmu, lalu kirim lewat WhatsApp.</p><label style="font-weight:700">Nomor WhatsApp guru <small>(kosongkan untuk memilih kontak sendiri)</small></label><div class="row"><input id="kw" type="text" inputmode="tel" placeholder="08123456789" style="width:240px"></div><pre id="kmsg" style="white-space:pre-wrap;font-size:15px;text-align:left"></pre><p><button class="btn g" onclick="kirimWA()">📤 Kirim lewat WhatsApp</button><button class="btn w" onclick="cpy($('#kmsg').textContent)">Salin pesan</button></p></div></section>
 
 <section class="scr" id="s-map"><div class="top"><button class="btn w" onclick="toStages()">Semua bab</button><h2 class="px" id="mt" style="color:#fff;text-shadow:2px 2px 0 var(--ink);font-size:13px">PETA PETUALANGAN</h2><div class="hud px" id="hud"></div></div>
 <div id="map"><span class="cl" style="left:6%;top:6%">☁️</span><span class="cl" style="left:46%;top:3%">☁️</span><span class="cl" style="left:82%;top:10%">☁️</span></div>
@@ -92,7 +104,7 @@ pre{background:#fff;color:#2a2140;border:3px solid var(--ink);border-radius:10px
 <div class="tabs" id="tabs"></div><div class="card" id="wb"></div></section>
 
 <section class="scr" id="s-cert"><div class="card"><div class="cert" id="cert"></div>
-<p class="noprint" style="text-align:center"><button class="btn g" onclick="window.print()">Cetak sertifikat</button><button class="btn w" onclick="toMap()">Kembali ke peta</button></p></div></section>
+<p class="noprint" style="text-align:center"><button class="btn g" onclick="window.print()">Cetak sertifikat</button><button class="btn w" onclick="toKirim()">📤 Kirim hasil ke guru</button><button class="btn w" onclick="toMap()">Kembali ke peta</button></p></div></section>
 </div>
 <script>
 const $=s=>document.querySelector(s),R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),sh=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
@@ -129,8 +141,8 @@ function tMus(){mus=!mus;sv();upd();music()}
 document.addEventListener('click',e=>{if(e.target.closest('.snd'))return;if(!mt)music();if(e.target.closest('button'))sfx('click')},true);
 document.addEventListener('visibilitychange',music);
 upd();
-const S={name:"",best:Array(17).fill(0)};
-try{const j=JSON.parse(localStorage.getItem("pnb")||"null");if(j){S.name=j.name||"";S.best=(j.best||[]).concat(Array(17).fill(0)).slice(0,17)}}catch(e){}
+const S={name:"",best:Array(17).fill(0),sk:{}};
+try{const j=JSON.parse(localStorage.getItem("pnb")||"null");if(j){S.name=j.name||"";S.best=(j.best||[]).concat(Array(17).fill(0)).slice(0,17);S.sk=j.sk||{}}}catch(e){}
 const save=()=>{try{localStorage.setItem("pnb",JSON.stringify(S))}catch(e){}};
 const sOf=gi=>ST.findIndex(s=>gi>=s.off&&gi<s.off+s.ws.length),sdone=k=>ST[k].ws.every((w,i)=>S.best[ST[k].off+i]>=60),sopen=k=>k==0||sdone(k-1),open_=gi=>{const k=sOf(gi);return sopen(k)&&(gi==ST[k].off||S.best[gi-1]>=60)},rdy=k=>ST[k].ws.every((w,i)=>MAT[ST[k].off+i]&&SIM[ST[k].off+i]&&G[ST[k].off+i]);
 function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id==id));window.scrollTo(0,0)}
@@ -392,6 +404,62 @@ G.push([
 ()=>{const[r1,n1]=PX2();let[r2,n2]=PX2();if(R(0,5)==0&&(r1*n2)%n1==0&&r1*n2/n1<n2)r2=r1*n2/n1;const x=r1*n2,y=r2*n1;return{t:'mc',q:`${fr(r1,n1)} ... ${fr(r2,n2)}. Tanda yang tepat?`,o:['<','>','='],a:sym(x,y),e:`${r1}×${n2} = ${x} dan ${r2}×${n1} = ${y}.`}},
 ()=>{const[r1,n1]=PX2(),[r2,n2]=PX2(),x=r1*n2,y=r2*n1;return{t:'tf',q:`Peluang terambil merah dari kantong A (${r1} dari ${n1}) lebih besar daripada kantong B (${r2} dari ${n2}).`,a:x>y,e:`A = ${frR(r1,n1)}, B = ${frR(r2,n2)}.`}}]);
 function rgd(){let H,t;do{H=[0,1].map(()=>[0,1,2].map(()=>R(0,3)));t=H.flat();}while(!(t.includes(0)&&Math.max(...t)>=2&&t.reduce((a,b)=>a+b,0)>=5));return H}
+/* guru, whatsapp, sheet */
+const CFG=(()=>{const q=new URLSearchParams(location.search),c={wa:'',guru:'',kelas:'',sheet:''};try{Object.assign(c,JSON.parse(localStorage.getItem('pnb-cfg')||'{}'))}catch(e){}['wa','guru','kelas','sheet'].forEach(k=>{if(q.get(k))c[k]=q.get(k)});if(q.get('wa')||q.get('sheet')||q.get('guru')||q.get('kelas')){try{localStorage.setItem('pnb-cfg',JSON.stringify(c))}catch(e){}}return c})();
+const waN=n=>{n=String(n||'').replace(/\D/g,'');return n.startsWith('0')?'62'+n.slice(1):n};
+const LB=[['Menulis lambang bilangan dari kata','Nilai angka pada bilangan','Menulis lambang bilangan (isian)','Membaca bilangan (benar-salah)','Menentukan angka pada nilai tempat'],
+['Membandingkan dua bilangan (<, >, =)','Mengurutkan dari terkecil','Menentukan bilangan terbesar/terkecil','Membandingkan (benar-salah)','Mengurutkan dari terbesar'],
+['Melengkapi bentuk panjang','Memilih bentuk panjang','Menyusun bilangan dari penjumlahan','Menilai bentuk panjang (benar-salah)','Menyusun bilangan dari nilai tempat'],
+['Penjumlahan bilangan besar','Pengurangan bilangan besar','Perkalian bilangan besar','Pembagian bilangan besar','Soal cerita operasi hitung'],
+['Penjumlahan pecahan penyebut sama','Penjumlahan pecahan penyebut beda','Pengurangan pecahan penyebut beda','Soal cerita penjumlahan pecahan','Menilai hasil penjumlahan pecahan'],
+['Pecahan dari bilangan bulat','Perkalian dua pecahan','Memilih hasil perkalian pecahan','Soal cerita perkalian pecahan','Menilai hasil perkalian pecahan'],
+['Bilangan bulat dibagi pecahan','Pecahan dibagi pecahan','Pecahan dibagi bilangan bulat','Soal cerita pembagian pecahan','Menilai hasil pembagian pecahan'],
+['Nilai tempat desimal','Mengubah pecahan ke desimal','Mengubah desimal ke pecahan','Membandingkan desimal','Penjumlahan/pengurangan desimal'],
+['Selisih dua kelompok benda','Kelipatan dua kelompok benda','Memilih pernyataan perbandingan','Soal cerita kelipatan','Menilai pernyataan kelipatan'],
+['Menulis rasio dari gambaran','Menulis rasio urutan terbalik','Menyederhanakan rasio','Membalik urutan rasio','Menilai penulisan rasio'],
+['Mencari nilai rasio senilai','Rasio satuan (harga satuan)','Memilih rasio senilai','Soal cerita rasio satuan/senilai','Menilai kesenilaian rasio'],
+['Rasio bagian terhadap keseluruhan','Rasio bagian terhadap keseluruhan (isian)','Membagi nilai dengan rasio','Mencari bagian lain dari rasio','Menilai bagian terhadap keseluruhan'],
+['Menghitung kubus satuan pada balok','Kubus per lapisan','Menyusun balok dari kubus','Mencari tinggi balok','Menilai banyak kubus balok'],
+['Jumlah kubus dari denah','Petak terisi tampak atas','Tampak depan','Menambah kubus jadi balok penuh','Menilai jumlah kubus'],
+['Membaca koordinat titik','Menggeser titik','Jarak dua titik','Menentukan titik sudut persegi panjang','Menilai sifat sumbu koordinat'],
+['Jenis kejadian (pasti/mungkin/mustahil)','Menentukan peluang kejadian','Peluang dalam bentuk pecahan','Peluang dalam persen','Menilai sifat peluang'],
+['Membandingkan peluang dua kantong','Kejadian dengan peluang terbesar','Mengubah peluang ke persen','Membandingkan pecahan peluang','Menilai perbandingan peluang']];
+const GAS=`function doPost(e) {
+  var d = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var h = ss.getSheetByName('Hasil') || ss.insertSheet('Hasil');
+  if (h.getLastRow() == 0) h.appendRow(['Waktu','Nama','Kelas','Bab','Dunia','Nilai','Bintang','Koin bonus','Sisa nyawa','Soal yang salah']);
+  h.appendRow([new Date(), d.nama, d.kelas, d.bab, d.dunia, d.nilai, d.bintang, d.koin, d.nyawa, (d.salah || []).join('; ')]);
+  var s = ss.getSheetByName('Salah') || ss.insertSheet('Salah');
+  if (s.getLastRow() == 0) s.appendRow(['Waktu','Nama','Kelas','Soal yang salah']);
+  (d.salah || []).forEach(function (x) { s.appendRow([new Date(), d.nama, d.kelas, x]); });
+  var a = ss.getSheetByName('Analisis');
+  if (!a) {
+    a = ss.insertSheet('Analisis');
+    a.getRange('A1').setFormula('=QUERY(Salah!A:D,"select D, count(B) where D is not null group by D order by count(B) desc label D \\'Soal\\', count(B) \\'Jumlah salah\\'",1)');
+  }
+  return ContentService.createTextOutput('ok');
+}`;
+let AW=[];
+function skl(k){const[w,i]=k.split('-').map(Number),s=ST[sOf(w)];return `${s.n} D${w-s.off+1} · ${LB[w][i]}`}
+function recQ(ok){const k=cw+'-'+qi,s=S.sk[k]||(S.sk[k]=[0,0]);s[ok?0:1]++;if(!ok)AW.push(k);save()}
+function sendSheet(st){if(!/^https:\/\/script\.google\.com\//.test(CFG.sheet))return;const s=ST[cs],d={nama:S.name,kelas:CFG.kelas,guru:CFG.guru,bab:s.n+' '+s.t,dunia:'D'+(cw-s.off+1)+' '+s.ws[cw-s.off].t,nilai:sc,bintang:st,koin:bonus,nyawa:lives,salah:AW.map(skl)};try{fetch(CFG.sheet,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)}).catch(()=>{})}catch(e){}}
+function waMsg(){const L=['*Laporan SuperMath Quest*','Nama: '+(S.name||'-'),'Kelas/Sekolah: '+(CFG.kelas||'-'),''];let any=0,sum=0,n=0;
+ST.forEach(s=>{const r=s.ws.map((w,i)=>S.best[s.off+i]);if(r.some(v=>v>0)){any=1;L.push(`${s.n} ${s.t}: `+r.map((v,i)=>`D${i+1} ${v||'-'}`).join(' · '));r.forEach(v=>{if(v>0){sum+=v;n++}})}});
+if(!any)L.push('Belum ada dunia yang dikerjakan.');else L.push('','Rata-rata nilai: '+Math.round(sum/n));
+const w=Object.entries(S.sk).filter(e=>e[1][1]>0).sort((a,b)=>b[1][1]-a[1][1]).slice(0,5);
+if(w.length){L.push('','Soal yang sering salah:');w.forEach((e,i)=>L.push(`${i+1}. ${skl(e[0])} (${e[1][1]}x salah dari ${e[1][0]+e[1][1]})`))}
+return L.join('\n')}
+function toKirim(){show('s-kirim');$('#kw').value=CFG.wa||'';$('#kmsg').textContent=waMsg()}
+function kirimWA(){window.open('https://wa.me/'+waN($('#kw').value)+'?text='+encodeURIComponent($('#kmsg').textContent),'_blank')}
+function cpy(t){const done=()=>{let d=$('#toast');if(!d){d=document.createElement('div');d.id='toast';d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2a2140;color:#fff;padding:8px 16px;border-radius:10px;z-index:90;font-weight:700';document.body.appendChild(d)}d.textContent='Tersalin ✓';d.style.display='block';setTimeout(()=>d.style.display='none',1600)},fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}a.remove()};try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}}
+function toGuru(){show('s-guru');$('#gn').value=CFG.guru;$('#gk').value=CFG.kelas;$('#gw').value=CFG.wa;$('#gs').value=CFG.sheet;$('#gcode').textContent=GAS;$('#gout').innerHTML=''}
+function mkLink(){const n=g=>$('#'+g).value.trim(),wa=waN(n('gw')),sh=n('gs');if(sh&&!/^https:\/\/script\.google\.com\//.test(sh)){$('#gout').innerHTML=`<p class='say'>Link Google Sheet harus berawalan https://script.google.com/ (lihat langkah di bawah).</p>`;return}
+const p=new URLSearchParams();if(n('gn'))p.set('guru',n('gn'));if(n('gk'))p.set('kelas',n('gk'));if(wa)p.set('wa',wa);if(sh)p.set('sheet',sh);
+const u=location.href.split('#')[0].split('?')[0]+(p.toString()?'?'+p.toString():'');
+$('#gout').innerHTML=`<p><b>Link untuk siswa Anda:</b></p><input type='text' id='glink' readonly onclick='this.select()' style='width:100%'><p><button class='btn g' onclick='cpy($("#glink").value)'>Salin link</button><a class='btn w' style='text-decoration:none;display:inline-block' target='_blank' rel='noopener' href='https://wa.me/?text=${encodeURIComponent('Ayo main SuperMath Quest! '+u)}'>Bagikan lewat WhatsApp</a></p><p class='say'>Siswa yang membuka link ini otomatis memakai nomor WhatsApp dan Google Sheet Anda.</p>`;$('#glink').value=u}
+function initStart(){$('#nm').value=S.name;const r=S.name&&S.best.some(b=>b>0);$('#wel').textContent=r?'Selamat datang kembali, '+S.name+'! Progresmu tersimpan.':'';$('#gob').textContent=r?'▶ LANJUTKAN':'▶ MULAI';const g=$('#gru');if(g)g.textContent=CFG.guru?'Guru: '+CFG.guru+(CFG.kelas?' · '+CFG.kelas:''):''}
+function toStart(){stopLv();show('s-start');initStart()}
 /* level petualangan */
 let LV=false,raf=0,lvOn=false,pause=false,K={l:0,r:0,j:0},P,BL,FX,camX=0,hint=true,msg={s:'',t:0},prevSc=0,ctx,PF=[],CO=[],bonus=0,lives=3,DEV='pc',DEVSET=false,SG=[],HZ=[],th=0,inv=0,cp={x:80,y:226};
 let LW=2300,PX=2160;try{const v=localStorage.getItem('pnb-dev');if(v){DEV=v;DEVSET=true}}catch(e){}const GY=260,KM={ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r',ArrowUp:'j',w:'j',' ':'j'};
@@ -492,7 +560,7 @@ if(tab==0){const m=MAT[cw];$("#wb").innerHTML=`<div class="slide">${m[sl]()}</di
 else if(tab==1){$("#wb").innerHTML=`<h3>Laboratorium Bilangan</h3><div id="sim"></div><div class="row"><button class="btn g" onclick="tab=2;rw()">Mulai petualangan</button></div>`;SIM[cw]()}
 else{LV=true;startQ()}}
 let qs,qi,sc,sel,ans;
-function startQ(){qs=G[cw].map(g=>g());qs.forEach(q=>{if(q.a===null){const m=q.q.match(/^(\S+) ([<>]) (\S+)$/),x=+m[1].replace(/\./g,""),y=+m[3].replace(/\./g,"");q.a=m[2]==">"?x>y:x<y;q.e=`${m[1]} ${sym(x,y)} ${m[3]}`}});qi=0;sc=0;LV?lvInit():rq()}
+function startQ(){qs=G[cw].map(g=>g());qs.forEach(q=>{if(q.a===null){const m=q.q.match(/^(\S+) ([<>]) (\S+)$/),x=+m[1].replace(/\./g,""),y=+m[3].replace(/\./g,"");q.a=m[2]==">"?x>y:x<y;q.e=`${m[1]} ${sym(x,y)} ${m[3]}`}});qi=0;sc=0;AW=[];LV?lvInit():rq()}
 const TY={mc:"Pilihan ganda",in:"Isian singkat",tf:"Benar atau salah",or:"Mengurutkan"};
 function rq(){if(qi>=5)return endQ();const q=qs[qi];sel=[];ans=false;let c="";
 if(q.t=="mc")c=`<div class="opts">${q.o.map(o=>`<button class="btn" onclick="chk(this.dataset.v)" data-v="${o}">${o}</button>`).join("")}</div>`;
@@ -503,11 +571,11 @@ $(LV?"#qo":"#wb").innerHTML=`<div class="row" style="justify-content:space-betwe
 function pick(b){if(ans||b.disabled)return;b.disabled=true;sel.push(b.dataset.v);$("#sq").textContent=sel.join("  ");if(sel.length==4)chk(sel)}
 function chk(v){if(ans)return;ans=true;const q=qs[qi];let ok;
 if(q.t=="in")ok=typeof q.a=="string"?nz(v)===nz(q.a):+String(v).replace(/[.\s]/g,"")===q.a;else if(q.t=="or")ok=v.join()==q.a.join();else if(q.t=="tf")ok=v===q.a;else ok=String(v)===String(q.a);
-if(ok)sc+=20;setTimeout(()=>sfx(ok?'ok':'no'),70);document.querySelectorAll("#wb .btn").forEach(b=>{if(b.closest(".opts")||b.textContent=="Cek")b.disabled=true});
+if(ok)sc+=20;recQ(ok);setTimeout(()=>sfx(ok?'ok':'no'),70);document.querySelectorAll("#wb .btn").forEach(b=>{if(b.closest(".opts")||b.textContent=="Cek")b.disabled=true});
 $("#fb").innerHTML=`<div class="fb ${ok?"ok":"no"}">${ok?"🪙 Benar! +20 koin.":"Belum tepat."} ${q.e}</div><p><button class="btn g" onclick="nx()">${LV?"Lanjut berlari":qi<4?"Soal berikutnya":"Lihat hasil"}</button></p>`}
-function endQ(){const st=sc>=100?3:sc>=80?2:sc>=60?1:0,first=S.best[cw]<60&&sc>=60;S.best[cw]=Math.max(S.best[cw],sc);save();setTimeout(()=>sfx(st?'win':'lose'),150);
+function endQ(){const st=sc>=100?3:sc>=80?2:sc>=60?1:0,first=S.best[cw]<60&&sc>=60;S.best[cw]=Math.max(S.best[cw],sc);save();sendSheet(st);setTimeout(()=>sfx(st?'win':'lose'),150);
 $("#wb").innerHTML=`<div style="text-align:center"><div class="star">${"⭐".repeat(st)||"💤"}</div><h2>Nilai: ${sc}</h2><p>🪙 Poin bonus: ${bonus} dari ${CO.filter(o=>!o.k).length} koin · ❤️ Sisa nyawa: ${lives}</p><p>${st?(first?(cw<ST[cs].off+ST[cs].ws.length-1?"Dunia berikutnya terbuka!":"Semua dunia di bab ini selesai! Istana terbuka!"):"Hebat, kamu lulus!"):"Ayo coba lagi, kamu pasti bisa. Pelajari materi dulu jika perlu."}</p><button class="btn g" onclick="startQ()">Main lagi</button><button class="btn w" onclick="tab=0;sl=0;rw()">Buka materi</button><button class="btn" onclick="toMap()">Kembali ke peta</button></div>`}
 function cert(){show("s-cert");sfx('win');const s=ST[cs],bs=s.ws.map((w,i)=>S.best[s.off+i]),avg=Math.round(bs.reduce((a,b)=>a+b,0)/bs.length),p=avg>=90?"Istimewa":avg>=75?"Baik Sekali":"Baik";
 $("#cert").innerHTML=`<div style="font-size:44px">🏆</div><h1>SERTIFIKAT PETUALANG ${s.n.toUpperCase()}</h1><p>Diberikan kepada</p><div class="nm">${S.name.replace(/</g,"&lt;")}</div><p>yang telah menaklukkan ${s.ws.length} dunia Matematika Kelas VI<br>${s.n}: ${s.t}</p><table>${s.ws.map((w,i)=>`<tr><td>Dunia ${i+1}: ${w.t}</td><td><b>${bs[i]}</b></td></tr>`).join("")}<tr><td><b>Rata-rata</b></td><td><b>${avg}</b></td></tr></table><p style="font-size:22px">Predikat: <b>${p}</b></p><p>${new Date().toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric"})}</p>`}
-hl();if(S.name&&DEVSET&&S.best.some(b=>b>0))toStages();
+hl();initStart();
 </script></body></html>
